@@ -400,14 +400,16 @@ jobs:
         with:
           pattern: kernel-package-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: release-packages
-      - name: Debug downloaded artifacts
+            - name: Normalize downloaded artifact layout
         run: |
-          echo "Current directory:"
-          pwd
-          echo "Downloaded artifacts:"
-          ls -lah release-packages/
-          echo "All downloaded files:"
-          find release-packages/ -type f
+          set -euo pipefail
+          if [[ -f release-packages/SHA256SUMS ]]; then
+            variant=$(jq -er '.root_solution' release-packages/build-info.json)
+            target="release-packages/kernel-package-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${variant}"
+            mkdir -p "$target"
+            find release-packages -maxdepth 1 -type f -exec mv -t "$target" -- {} +
+          fi
+          find release-packages -type f
       - name: Verify and stage release assets
         run: bash scripts/stage-release-assets.sh
 
