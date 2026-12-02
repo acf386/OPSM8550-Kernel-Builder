@@ -400,7 +400,14 @@ jobs:
         with:
           pattern: kernel-package-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: release-packages
-
+      - name: Debug downloaded artifacts
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Downloaded artifacts:"
+          ls -lah release-packages/
+          echo "All downloaded files:"
+          find release-packages/ -type f
       - name: Verify and stage release assets
         run: bash scripts/stage-release-assets.sh
 
