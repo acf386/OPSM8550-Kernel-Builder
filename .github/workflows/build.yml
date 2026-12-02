@@ -400,7 +400,8 @@ jobs:
         with:
           pattern: kernel-package-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: release-packages
-            - name: Normalize downloaded artifact layout
+
+      - name: Normalize downloaded artifact layout
         run: |
           set -euo pipefail
           if [[ -f release-packages/SHA256SUMS ]]; then
@@ -410,6 +411,7 @@ jobs:
             find release-packages -maxdepth 1 -type f -exec mv -t "$target" -- {} +
           fi
           find release-packages -type f
+
       - name: Verify and stage release assets
         run: bash scripts/stage-release-assets.sh
 
